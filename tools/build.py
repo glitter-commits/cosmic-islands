@@ -119,6 +119,15 @@ EXPOSE = ('window.__PI={T:{Mesh:Ei,Group:Nn,Color:B,Vector3:z,Vector2:R,ShaderMa
           'window.dispatchEvent(new Event(`pi:ready`));requestAnimationFrame(MS);')
 patch('requestAnimationFrame(MS);', EXPOSE, count=2, last=True)
 
+# Written in the Stars (Reading panel): a small read-only core set up before the 3D renderer starts,
+# so the 2D reading still works when WebGL can't. It reuses the bundle's chart and astronomy-engine.
+CORE = ('Ug;window.__PIcore={get chart(){return W},'
+        'get mode(){return Cg?`transits`:wg?wg.kind:Sg?`synastry`:`natal`},'
+        'ephem:(e,t)=>km(vp(im(Lf[e],Jf(new Date(t)),!0)).elon),'
+        'ramc:(e,t)=>km(lp(Jf(new Date(e)))*15+t),'
+        'eps:e=>23.4392911-.0130042*Jf(new Date(e)).tt/36525};try{Ug=new Ad(')
+patch('Ug;try{Ug=new Ad(', CORE)
+
 # ---------------------------------------------------------------- markup
 patch('<li><i style="--a:#ff3d3d;--b:#ffb23f;--g:#ff5a3d"></i>Opposition</li>',
       '<li><i style="--a:#ff2456;--b:#ff3df2;--g:#ff2456"></i>Opposition</li>')
@@ -141,6 +150,10 @@ css = (ROOT / 'src/gothic.css').read_text(encoding='utf-8')
 patch('</head>', f'<style id="gothic-css">\n{css}\n</style>\n</head>')
 js = (ROOT / 'src/gothic.js').read_text(encoding='utf-8')
 patch('</body>', f'<script type="module" id="gothic-js">\n{js}\n</script>\n</body>')
+stars_css = (ROOT / 'src/stars.css').read_text(encoding='utf-8')
+patch('</head>', f'<style id="stars-css">\n{stars_css}\n</style>\n</head>')
+stars_js = (ROOT / 'src/stars.js').read_text(encoding='utf-8')
+patch('</body>', f'<script type="module" id="stars-js">\n{stars_js}\n</script>\n</body>')
 
 (ROOT / 'index.html').write_text(html, encoding='utf-8')
 print('index.html', len(html.encode('utf-8')), 'bytes')
